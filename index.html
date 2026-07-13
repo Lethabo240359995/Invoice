@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TTS Woodworks Invoice</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;padding:20px;background:#f3f4f6;font-size:11px}
+.container{max-width:900px;margin:auto;background:#fff;padding:30px;border-radius:8px}
+h1{text-align:center;color:#000;margin:5px 0;font-size:24px;letter-spacing:2px;font-weight:bold}
+h2{text-align:center;color:#000;margin:5px 0 20px 0;font-size:13px;font-weight:normal}
+
+/* HEADER LAYOUT LIKE YOUR SAMPLE */
+.header-top{display:flex;justify-content:space-between;margin-bottom:15px;font-weight:bold}
+.header-mid{display:flex;justify-content:space-between;margin-bottom:20px;gap:40px}
+.header-col{flex:1;line-height:1.6}
+.header-col b{display:inline-block;min-width:90px}
+
+.section-title{font-weight:bold;background:#1e3a8a;color:#fff;padding:6px 10px;margin-bottom:10px;margin-top:15px;border-radius:4px}
+.row{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.row input,.row textarea,.row select{flex:1;padding:8px;border:1px solid #ccc;border-radius:4px;min-width:100px;font-size:11px}
+textarea{resize:vertical;min-height:50px}
+button{padding:10px 15px;background:#2563eb;color:#fff;border:0;border-radius:4px;cursor:pointer;font-weight:bold}
+button:hover{background:#1e40af}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #000;padding:6px;font-size:11px}
+th{background:#e5e7eb;text-align:center;font-weight:bold}
+td:nth-child(1){text-align:left}
+td:nth-child(2){text-align:center}
+td:nth-child(3){text-align:left}
+td:nth-child(4),td:nth-child(5){text-align:right}
+.totalBox{width:280px;margin-left:auto;margin-top:10px}
+.totalBox td{padding:4px;border:0}
+.totalBox tr td:first-child{font-weight:bold;text-align:left}
+.totalBox tr td:last-child{text-align:right}
+.footer{display:flex;justify-content:space-between;margin-top:30px;font-size:10px;border-top:1px solid #ccc;padding-top:10px}
+.terms{font-size:8px;margin-top:15px;padding:10px;background:#f9f9f9;border:1px solid #ddd;border-radius:4px;line-height:1.5}
+.delete-btn{background:#dc2626;padding:3px 10px;color:#fff;border:0;cursor:pointer;border-radius:3px;font-size:10px}
+.delete-btn:hover{background:#b91c1c}
+@media print{.no-print{display:none} body{background:#fff;padding:0} .container{box-shadow:none;padding:15px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>TTS WOODWORKS</h1>
+<h2>MANUFACTURER & SUPPLIER OF QUALITY<br>WOODEN DOORS</h2>
+
+<!-- HEADER MATCHES YOUR SAMPLE EXACTLY -->
+<div class="header-top">
+  <div><b>INVOICE:</b> <span id="showDocNo"></span></div>
+  <div><b>VAT NO:</b> <span id="showVatNo"></span></div>
+</div>
+
+<div class="header-mid">
+  <div class="header-col">
+    <div><b>INVOICE TO:</b> <span id="showCustomer"></span></div>
+    <div id="showCustomerAddr" style="white-space:pre-line;margin-left:90px"></div>
+    <div><b>VAT NO:</b> <span id="showCustomerVat"></span></div>
+  </div>
+  <div class="header-col">
+    <div><b>DATE:</b> <span id="showDate"></span></div>
+    <div style="margin-top:5px"><b>DELIVERED TO:</b> <span id="showDeliveredTo" style="white-space:pre-line"></span></div>
+  </div>
+</div>
+
+<!-- INPUTS -->
+<div class="no-print">
+<div class="section-title">📋 Document & Customer Details</div>
+<div class="row">
+<input id="docNo" placeholder="INVOICE/DELIVERY NOTE NO:" value="ACOR17/06/040344/R">
+<input id="vatNo" placeholder="COMPANY VAT NO:" value="491026397">
+</div>
+<div class="row">
+<input id="customer" placeholder="INVOICE TO:" value="LADUMA HARDWARE AND BRICKS (PTY) LTD">
+<input id="date" type="date">
+</div>
+<div class="row">
+<textarea id="customerAddr" placeholder="Customer Address" rows="3">P.O BOX 8172 EXT14, WILKERNS STREET
+ROCKYDRIFT, WHITE RIVER, 1240</textarea>
+<textarea id="deliveredTo" placeholder="DELIVERED TO:" rows="2">ACORNHOEK BRANCH, MAIN STREET</textarea>
+</div>
+<div class="row">
+<input id="customerVat" placeholder="CUSTOMER VAT NO:" value="4810178519">
+</div>
+
+<div class="section-title">📦 Product Catalogue</div>
+<div class="row">
+<input id="prodCode" placeholder="Product Code">
+<input id="prodDesc" placeholder="Description">
+<input id="prodPrice" type="number" placeholder="Unit Price" step="0.01">
+<button id="saveProductBtn">💾 Save Product</button>
+</div>
+
+<div class="section-title">➕ Add Items to Invoice</div>
+<div class="row">
+<select id="productList"><option value="">-- Select from Catalogue --</option></select>
+<input id="itemQty" type="number" placeholder="QTY" value="1">
+<input id="itemCode" placeholder="OR Enter Code Manually">
+<input id="itemDesc" placeholder="Description">
+<input id="itemPrice" type="number" placeholder="Unit Price" step="0.01">
+<button id="addBtn">➕ Add Item</button>
+</div>
+<button id="clearBtn" style="background:#6b7280">🗑 Clear All</button>
+<hr style="margin:15px 0">
+</div>
+
+<!-- INVOICE TABLE -->
+<table>
+<thead>
+<tr>
+<th>ITEM CODE</th>
+<th style="width:10%">QUANTITY</th>
+<th>DESCRIPTION</th>
+<th style="width:13%">UNIT PRICE</th>
+<th style="width:13%">TOTAL</th>
+<th class="no-print" style="width:5%">DEL</th>
+</tr>
+</thead>
+<tbody id="tbody">
+<tr><td colspan="6" style="text-align:center;color:#888;padding:20px">No items added yet</td></tr>
+</tbody>
+</table>
+
+<!-- TOTALS -->
+<div class="totalBox">
+<table>
+<tr><td>SUBTOTAL</td><td id="sub">R0.00</td></tr>
+<tr><td>VAT 15%</td><td id="vat">R0.00</td></tr>
+<tr><td>TOTAL</td><td id="total">R0.00</td></tr>
+<tr><td>BAL DUE</td><td id="bal">R0.00</td></tr>
+</table>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+<div>
+<b>BANKING DETAILS</b><br>
+ACC: 627 817 533 16<br>
+B/CODE: 250 602<br>
+FIRST NATIONAL BANK<br>
+TZANEEN CROSSING
+</div>
+<div style="text-align:right">
+06 BOTHA STREET<br>
+MODJADJISKLOOF<br>
+0835<br><br>
+TEL: 072 710 6877<br>
+079 113 7847<br>
+FAX: 086 607 9838<br>
+E-MAIL: ttswoodmanf@webmail.co.za
+</div>
+</div>
+
+<!-- TERMS -->
+<div class="terms">
+<b>TERMS AND CONDITIONS:</b><br>
+All goods will remain property of TTS 75(PTY) LTD until fully paid for. No correctly supplied items will be refunded. Buyouts and cut items will not be refundable. Any claims must be made within 7 days of delivery. Interest will be charged on overdue accounts at 2% per month.
+</div>
+
+<!-- PRINT BUTTON -->
+<div class="no-print" style="text-align:center;margin-top:20px">
+<button id="printBtn">🖨 Print Invoice / Save as PDF</button>
+</div>
+</div>
+
+<script>
+let products = [];
+let items = [];
+const tbody = document.getElementById('tbody');
+
+document.getElementById('date').valueAsDate = new Date();
+
+// LIVE HEADER UPDATE
+function updateHeader(){
+  document.getElementById('showDocNo').innerText = document.getElementById('docNo').value;
+  document.getElementById('showVatNo').innerText = document.getElementById('vatNo').value;
+  document.getElementById('showCustomer').innerText = document.getElementById('customer').value;
+  document.getElementById('showCustomerAddr').innerText = document.getElementById('customerAddr').value;
+  document.getElementById('showCustomerVat').innerText = document.getElementById('customerVat').value;
+  document.getElementById('showDeliveredTo').innerText = document.getElementById('deliveredTo').value;
+  
+  let dateVal = document.getElementById('date').value;
+  if(dateVal){
+    let d = new Date(dateVal);
+    let formatted = d.getDate().toString().padStart(2,'0') + '.' + (d.getMonth()+1).toString().padStart(2,'0') + '.' + d.getFullYear();
+    document.getElementById('showDate').innerText = formatted;
+  }
+}
+['docNo','vatNo','customer','customerAddr','customerVat','deliveredTo','date'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateHeader);
+});
+
+function loadProducts() {
+    const stored = localStorage.getItem('tts_products');
+    if (stored) products = JSON.parse(stored);
+    
+    if (products.length === 0) {
+        products = [
+            {code: 'DSDSR', desc: 'DOOR STANDARD DESIGNER SUNRISE', price: 669.57},
+            {code: 'DSTABDWF', desc: 'DOOR STABLE DESIGNER WILD FLOWER', price: 669.57},
+            {code: 'DPVTD8P', desc: 'DOOR PIVOT DESIGNER & PANEL WOOD', price: 850.00},
+            {code: 'DPVTRM', desc: 'DOOR PIVOT RHYTHM WOOD', price: 780.00},
+            {code: 'DPVTSR', desc: 'DOOR PIVOT SUNRISE', price: 720.00},
+            {code: 'DS8PTTS', desc: 'DOOR STANDARD 8 PANEL TTS', price: 550.00},
+            {code: 'DSHSLTTTS', desc: 'DOOR STANDARD HORIZONTAL SLAT TTS', price: 600.00}
+        ];
+        localStorage.setItem('tts_products', JSON.stringify(products));
+    }
+    refreshProductList();
+}
+
+function refreshProductList() {
+    const list = document.getElementById('productList');
+    list.innerHTML = '<option value="">-- Select from Catalogue --</option>';
+    products.forEach((p, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = p.code + ' - ' + p.desc + ' (R' + p.price.toFixed(2) + ')';
+        list.appendChild(opt);
+    });
+}
+
+document.getElementById('saveProductBtn').addEventListener('click', function() {
+    const code = document.getElementById('prodCode').value.trim();
+    const desc = document.getElementById('prodDesc').value.trim();
+    const price = parseFloat(document.getElementById('prodPrice').value);
+    
+    if (!code || !desc || isNaN(price) || price <= 0) return alert('Please enter valid code, description, and price');
+    if (products.some(p => p.code.toLowerCase() === code.toLowerCase())) return alert('Product code already exists!');
+    
+    products.push({code, desc, price});
+    localStorage.setItem('tts_products', JSON.stringify(products));
+    refreshProductList();
+    document.getElementById('prodCode').value = '';
+    document.getElementById('prodDesc').value = '';
+    document.getElementById('prodPrice').value = '';
+    alert('✅ Product "' + code + '" saved!');
+});
+
+function render() {
+    tbody.innerHTML = '';
+    let subtotal = 0;
+    
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888;padding:20px">No items added yet</td></tr>';
+    } else {
+        items.forEach((item, i) => {
+            subtotal += item.total;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.code}</td>
+                <td>${item.qty.toString().padStart(2,'0')}</td>
+                <td>${item.desc}</td>
+                <td>R${item.price.toFixed(2)}</td>
+                <td>R${item.total.toFixed(2)}</td>
+                <td class="no-print"><button class="delete-btn" onclick="deleteItem(${i})">X</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    
+    const vat = subtotal * 0.15;
+    const total = subtotal + vat;
+    document.getElementById('sub').innerText = 'R' + subtotal.toFixed(2);
+    document.getElementById('vat').innerText = 'R' + vat.toFixed(2);
+    document.getElementById('total').innerText = 'R' + total.toFixed(2);
+    document.getElementById('bal').innerText = 'R' + total.toFixed(2);
+}
+
+window.deleteItem = function(i) {
+    if (confirm('Remove this item?')) {
+        items.splice(i, 1);
+        render();
+    }
+}
+
+document.getElementById('addBtn').addEventListener('click', function() {
+    let code, desc, price;
+    let qty = parseInt(document.getElementById('itemQty').value);
+    const selectedIndex = document.getElementById('productList').value;
+    
+    if (selectedIndex !== '') {
+        const product = products[parseInt(selectedIndex)];
+        code = product.code; desc = product.desc; price = product.price;
+    } else {
+        code = document.getElementById('itemCode').value.trim();
+        desc = document.getElementById('itemDesc').value.trim();
+        price = parseFloat(document.getElementById('itemPrice').value);
+        if (!code || !desc || isNaN(price) || price < 0) return alert('Please enter valid Item Code, Description, and Price');
+    }
+    
+    if (isNaN(qty) || qty < 1) return alert('Quantity must be at least 1');
+    
+    const existing = items.find(it => it.code.toLowerCase() === code.toLowerCase());
+    if (existing) { existing.qty += qty; existing.total = existing.qty * existing.price; }
+    else { items.push({code, desc, qty, price, total: price * qty}); }
+    
+    render();
+    document.getElementById('itemCode').value = '';
+    document.getElementById('itemDesc').value = '';
+    document.getElementById('itemPrice').value = '';
+    document.getElementById('itemQty').value = '1';
+    document.getElementById('productList').value = '';
+});
+
+document.getElementById('clearBtn').addEventListener('click', function() {
+    if (confirm('Clear all items?')) { items = []; render(); }
+});
+
+document.getElementById('printBtn').addEventListener('click', function() { window.print(); });
+
+document.getElementById('productList').addEventListener('change', function() {
+    const index = this.value;
+    if (index !== '') {
+        const product = products[parseInt(index)];
+        document.getElementById('itemCode').value = product.code;
+        document.getElementById('itemDesc').value = product.desc;
+        document.getElementById('itemPrice').value = product.price;
+    }
+});
+
+document.getElementById('itemPrice').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('addBtn').click(); }
+});
+
+loadProducts();
+render();
+updateHeader();
+</script>
+</body>
+</html>
